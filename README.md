@@ -1,32 +1,43 @@
 Javascript BoulderDash
 ======================
 
-An HTML5 Boulderdash Game
+An HTML5 Boulderdash game, built with React, TypeScript and Vite.
 
- * [play the game](https://jakesgordon.com/games/boulderdash/)
- * view the [source](https://github.com/jakesgordon/javascript-boulderdash)
- * read about [how it works](https://jakesgordon.com/writing/javascript-boulderdash/)
+ * original game by Jake Gordon: [source](https://github.com/jakesgordon/javascript-boulderdash), [how it works](https://jakesgordon.com/writing/javascript-boulderdash/)
 
->> _*SUPPORTED BROWSERS*: Chrome, Firefox, Safari, Opera and IE9+_
+Development
+===========
 
-TODO
-====
+Requires Node.js 20.19+ or 22.12+.
 
- * performance - runtime resize of sprites to fit block size to avoid ctx.drawImage scaling performance hit
+```sh
+npm install
+npm run dev        # start the dev server with hot reload
+npm run build      # type-check and build to dist/
+npm run preview    # serve the production build
+npm test           # run the unit tests
+npm run lint       # lint with oxlint
+npm run check      # lint, type-check and test
+```
 
-FUTURE
+The build uses relative asset paths, so `dist/` can be served from any folder (GitHub Pages included).
+
+Layout
 ======
 
- * menu screen
- * demo mode
- * sound fx
- * music
- * touch support
- * level editor
+ * `src/game/` - the game itself, independent of React: cave decoder, game logic, canvas renderer, input and main loop
+ * `src/components/` - the React screens: the game and the instructions
+ * `src/assets/` - sprite sheet and instruction icons
+
+Controls
+========
+
+ * **Arrow keys** move Rockford
+ * **Space** + arrow digs or grabs without moving
+ * **PageUp** / **PageDown** change level
+ * **Escape** restarts the level
 
 License
 =======
 
 [MIT](http://en.wikipedia.org/wiki/MIT_License) license.
-
-
