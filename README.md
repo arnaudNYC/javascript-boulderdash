@@ -21,13 +21,22 @@ pnpm lint          # lint with oxlint
 pnpm check         # lint, type-check and test
 ```
 
-The build uses relative asset paths, so `dist/` can be served from any folder (GitHub Pages included).
+Deployment
+==========
+
+The app uses clean URLs (`/help`), so the web server must answer any unknown path with `index.html`
+and let the app route it. `pnpm dev` and `pnpm preview` already do this. On a static host, configure
+a fallback to `index.html` (Netlify `_redirects`, Vercel `rewrites`, nginx `try_files`; on GitHub
+Pages, copy `dist/index.html` to `dist/404.html`).
+
+The build assumes it is served from the site root. To serve it from a sub-folder, build with
+`BASE_PATH=/folder/ pnpm build`.
 
 Layout
 ======
 
  * `src/game/` - the game itself, independent of React: cave decoder, game logic, canvas renderer, input and main loop
- * `src/components/` - the React screens: the game and the instructions
+ * `src/components/` - the React screens: the game and the instructions, routed with React Router (`src/App.tsx`)
  * `src/assets/` - sprite sheet and instruction icons
 
 Controls
