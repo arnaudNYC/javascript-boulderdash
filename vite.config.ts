@@ -4,8 +4,9 @@ import { defineConfig } from 'vitest/config';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Relative asset paths, so the build works from any folder (e.g. GitHub Pages project sites).
-  base: './',
+  // Where the app is served from. Defaults to the site root; set BASE_PATH to serve it from a
+  // sub-folder, e.g. BASE_PATH=/javascript-boulderdash/ for a GitHub Pages project site.
+  base: process.env.BASE_PATH ?? '/',
   test: {
     include: ['src/**/*.test.ts'],
   },
