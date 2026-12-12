@@ -5,6 +5,11 @@
   "description": "An HTML5 Boulderdash game, built with React and Vite",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26.15.0",
+    "pnpm": ">=12.29.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -13,7 +18,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "react": "^19.3.1",

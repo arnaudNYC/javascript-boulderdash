@@ -8,16 +8,17 @@ An HTML5 Boulderdash game, built with React, TypeScript and Vite.
 Development
 ===========
 
-Requires Node.js 20.19+ or 22.12+.
+Requires Node.js 26 LTS (see `.nvmrc`; `nvm use` picks it up) and pnpm 12
+(pinned in `package.json`; install with `npm install -g pnpm@12`).
 
 ```sh
-npm install
-npm run dev        # start the dev server with hot reload
-npm run build      # type-check and build to dist/
-npm run preview    # serve the production build
-npm test           # run the unit tests
-npm run lint       # lint with oxlint
-npm run check      # lint, type-check and test
+pnpm install
+pnpm dev           # start the dev server with hot reload
+pnpm build         # type-check and build to dist/
+pnpm preview       # serve the production build
+pnpm test          # run the unit tests
+pnpm lint          # lint with oxlint
+pnpm check         # lint, type-check and test
 ```
 
 The build uses relative asset paths, so `dist/` can be served from any folder (GitHub Pages included).
