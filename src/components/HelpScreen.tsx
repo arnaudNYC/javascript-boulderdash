@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
 const icons = import.meta.glob<string>('../assets/help/*.gif', { eager: true, import: 'default' });
 const icon = (name: string) => icons[`../assets/help/${name}.gif`];
@@ -21,7 +22,7 @@ export function HelpScreen() {
     <div id="boulderdash">
       <div id="header">
         <span id="description">Boulderdash Instructions...</span>
-        <a className="back" href="#/">back to game</a>
+        <Link className="back" to="/">back to game</Link>
       </div>
       <div id="instructions">
         <ul>
@@ -42,7 +43,7 @@ export function HelpScreen() {
             </li>
           ))}
         </ul>
-        <a className="back" href="#/">back to game</a>
+        <Link className="back" to="/">back to game</Link>
       </div>
     </div>
   );

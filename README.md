@@ -27,7 +27,7 @@ Layout
 ======
 
  * `src/game/` - the game itself, independent of React: cave decoder, game logic, canvas renderer, input and main loop
- * `src/components/` - the React screens: the game and the instructions
+ * `src/components/` - the React screens: the game and the instructions, routed with React Router (`src/App.tsx`)
  * `src/assets/` - sprite sheet and instruction icons
 
 Controls

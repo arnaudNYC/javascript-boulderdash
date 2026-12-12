@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { createEngine, type Engine, type LevelInfo } from '../game/engine.ts';
 import { loadImage } from '../game/loadImage.ts';
 import spritesUrl from '../assets/images/sprites.png';
@@ -50,7 +51,7 @@ export function GameScreen() {
           <img src={downUrl} alt="next level" />
         </button>
         <span id="description">{level?.description ?? 'Boulderdash'}</span>
-        <a id="help" href="#/help">instructions</a>
+        <Link id="help" to="/help">instructions</Link>
       </div>
       <canvas id="canvas" ref={canvasRef}>
         Sorry, this game needs a browser that supports the &lt;canvas&gt; element
