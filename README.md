@@ -3,7 +3,31 @@ Javascript BoulderDash
 
 An HTML5 Boulderdash game, built with React, TypeScript and Vite.
 
+**Play it: https://arnaudnyc.github.io/javascript-boulderdash/** (keyboard on desktop, touch controls on phones and tablets)
+
  * original game by Jake Gordon: [source](https://github.com/jakesgordon/javascript-boulderdash), [how it works](https://jakesgordon.com/writing/javascript-boulderdash/)
+
+What's changed from the original
+================================
+
+This fork keeps the original game, its 20 caves and its rules, and modernises everything around it:
+
+ * **React + TypeScript + Vite** ([#1](https://github.com/arnaudNYC/javascript-boulderdash/pull/1)): the
+   game engine is ported to typed modules in `src/game/`, with React rendering the game and instructions
+   screens. The caves decode identically to the original. Adds a Vite build, Vitest unit tests, oxlint and CI.
+   Small behaviour changes: holding Up no longer plays Rockford's idle animation, held keys are released
+   when the window loses focus, and the saved level uses a new storage key.
+ * **Node 26 LTS and pnpm 12**: versions pinned in `.nvmrc` and `package.json`, and enforced on install.
+ * **React Router with clean URLs** ([#2](https://github.com/arnaudNYC/javascript-boulderdash/pull/2)): the
+   instructions live at `/help`; old `#/help` links still work.
+ * **Automatic deployment** ([#3](https://github.com/arnaudNYC/javascript-boulderdash/pull/3)): every push
+   to `master` is tested, built and published to GitHub Pages.
+ * **Faster drawing** ([#4](https://github.com/arnaudNYC/javascript-boulderdash/pull/4)): sprites are
+   scaled once per level and screen size instead of on every draw (a TODO from the original), making
+   full-cave redraws about a third faster in testing.
+ * **Touch controls** ([#4](https://github.com/arnaudNYC/javascript-boulderdash/pull/4)): on phones and
+   tablets, an on-screen pad plus Grab and Restart buttons, with the layout fitted to the screen in
+   portrait and landscape.
 
 Development
 ===========
@@ -25,7 +49,7 @@ Deployment
 ==========
 
 Every push to `master` deploys the game to GitHub Pages (`.github/workflows/deploy.yml`), at
-`https://<owner>.github.io/<repo>/`. One-time setup: in the repository's Settings > Pages, set
+https://arnaudnyc.github.io/javascript-boulderdash/ (in general `https://<owner>.github.io/<repo>/`). One-time setup: in the repository's Settings > Pages, set
 Source to "GitHub Actions". The workflow can also be run by hand from the Actions tab.
 
 ### Hosting elsewhere
