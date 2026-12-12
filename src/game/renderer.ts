@@ -19,7 +19,10 @@ export class Renderer {
   readonly step = 1 / this.fps;
 
   private readonly ctx: CanvasRenderingContext2D;
+  /** The sprite sheet recolored for the current cave, at its original 32px size. */
   private readonly spriteCtx: CanvasRenderingContext2D;
+  /** The recolored sheet pre-scaled to the current cell size, so cells are drawn without scaling. */
+  private readonly scaledCtx: CanvasRenderingContext2D;
   private frame = 0;
   private dx = 0;
   private dy = 0;
@@ -41,11 +44,13 @@ export class Renderer {
     spriteCanvas.height = sprites.height;
     this.spriteCtx = this.context(spriteCanvas, { willReadFrequently: true });
     this.spriteCtx.drawImage(sprites, 0, 0);
+    this.scaledCtx = this.context(document.createElement('canvas'));
 
     const invalidateScore = () => (this.invalid.score = true);
     this.unsubscribe = [
       game.subscribe('level', (cave) => {
         this.colors(cave.color1, cave.color2);
+        this.scaleSprites();
         this.invalid.cave = true;
         this.invalid.score = true;
       }),
@@ -68,14 +73,43 @@ export class Renderer {
     return ctx;
   }
 
-  /** Match the canvas's drawing size to its size on the page, which the CSS sets per screen size. */
+  /**
+   * Size the canvas's drawing buffer to a whole number of pixels per cell that fits the canvas's
+   * size on the page, and rebuild the pre-scaled sprites when that cell size changes.
+   */
   resize(): void {
-    this.canvas.width = this.canvas.clientWidth;
-    this.canvas.height = this.canvas.clientHeight;
-    this.dx = this.canvas.width / VISIBLE.w;
-    this.dy = this.canvas.height / VISIBLE.h;
+    // square cells, as big as fit both ways
+    const size = Math.max(1, Math.floor(Math.min(this.canvas.clientWidth / VISIBLE.w, this.canvas.clientHeight / VISIBLE.h)));
+    const dx = size;
+    const dy = size;
+    if (dx === this.dx && dy === this.dy) return;
+    this.dx = dx;
+    this.dy = dy;
+    this.canvas.width = dx * VISIBLE.w;
+    this.canvas.height = dy * VISIBLE.h;
+    this.scaleSprites();
     this.invalid.score = true;
     this.invalid.cave = true;
+  }
+
+  /**
+   * Scale the recolored sprite sheet so each 32px sprite becomes exactly one dx * dy cell.
+   * Sprites are scaled one at a time: scaling the whole sheet in one go would blend the edges of
+   * neighbouring sprites at sizes that are not a clean fraction of 32px.
+   */
+  private scaleSprites(): void {
+    const cols = Math.floor(this.sprites.width / SPRITE_SIZE);
+    const rows = Math.floor(this.sprites.height / SPRITE_SIZE);
+    const scaled = this.scaledCtx.canvas;
+    scaled.width = cols * this.dx; // resizing also clears it
+    scaled.height = rows * this.dy;
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < cols; x++)
+        this.scaledCtx.drawImage(
+          this.spriteCtx.canvas,
+          x * SPRITE_SIZE, y * SPRITE_SIZE, SPRITE_SIZE, SPRITE_SIZE,
+          x * this.dx, y * this.dy, this.dx, this.dy,
+        );
   }
 
   update(): void {
@@ -131,8 +165,8 @@ export class Renderer {
   private sprite(sprite: Sprite, cell: Cell): void {
     const f = sprite.f ? Math.floor(((sprite.fps ?? 0) / this.fps) * this.frame) % sprite.f : 0;
     this.ctx.drawImage(
-      this.spriteCtx.canvas,
-      (sprite.x + f) * SPRITE_SIZE, sprite.y * SPRITE_SIZE, SPRITE_SIZE, SPRITE_SIZE,
+      this.scaledCtx.canvas,
+      (sprite.x + f) * this.dx, sprite.y * this.dy, this.dx, this.dy,
       cell.p.x * this.dx, (1 + cell.p.y) * this.dy, this.dx, this.dy,
     );
   }

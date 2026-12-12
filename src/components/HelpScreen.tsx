@@ -34,6 +34,7 @@ export function HelpScreen() {
               <li>Hold <b>Space</b> with an arrow key to dig or grab without moving.</li>
               <li><b>PageUp</b> and <b>PageDown</b> to change level.</li>
               <li><b>Escape</b> to restart level.</li>
+              <li>On a touch screen, hold and slide on the <b>pad</b> to move, hold <b>Grab</b> to dig or grab without moving, and tap <b>Restart</b> to restart the level.</li>
             </ul>
           </li>
           {ITEMS.map((item) => (

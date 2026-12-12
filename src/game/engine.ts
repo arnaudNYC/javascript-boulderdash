@@ -25,6 +25,12 @@ export interface Engine {
   prev(): void;
   next(): void;
   restart(): void;
+  /** Start moving Rockford in a direction, as if its arrow key were pressed. */
+  press(dir: Dir): void;
+  /** Stop moving in a direction, as if its arrow key were released. */
+  release(dir: Dir): void;
+  /** Hold or release grab (dig or collect without moving), as with the space bar. */
+  setGrab(on: boolean): void;
   dispose(): void;
 }
 
@@ -63,12 +69,13 @@ export function createEngine({ canvas, sprites, storage, onLevel, onFps }: Engin
   };
 
   const blur = () => input.reset(); // don't keep running after the window loses focus mid key press
-  const resize = () => renderer.resize();
+  // Watch the canvas itself, not the window: its size also changes when the page layout does.
+  const resizeObserver = new ResizeObserver(() => renderer.resize());
+  resizeObserver.observe(canvas);
 
   document.addEventListener('keydown', keydown);
   document.addEventListener('keyup', keyup);
   window.addEventListener('blur', blur);
-  window.addEventListener('resize', resize);
 
   let last = performance.now();
   let gdt = 0;
@@ -106,12 +113,17 @@ export function createEngine({ canvas, sprites, storage, onLevel, onFps }: Engin
     prev: () => game.prev(),
     next: () => game.next(),
     restart: () => game.reset(game.index),
+    press: (dir) => input.start(dir),
+    release: (dir) => input.stop(dir),
+    setGrab: (on) => {
+      input.grab = on;
+    },
     dispose() {
       cancelAnimationFrame(raf);
       document.removeEventListener('keydown', keydown);
       document.removeEventListener('keyup', keyup);
       window.removeEventListener('blur', blur);
-      window.removeEventListener('resize', resize);
+      resizeObserver.disconnect();
       unsubscribeLevel();
       renderer.dispose();
     },

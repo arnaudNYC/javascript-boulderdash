@@ -53,6 +53,9 @@ Controls
  * **PageUp** / **PageDown** change level
  * **Escape** restarts the level
 
+On touch screens (phones and tablets) on-screen controls appear instead: a pad to hold and slide on,
+a **Grab** button, and a **Restart** button.
+
 License
 =======
 

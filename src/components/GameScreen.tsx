@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { createEngine, type Engine, type LevelInfo } from '../game/engine.ts';
 import { loadImage } from '../game/loadImage.ts';
+import { TouchControls } from './TouchControls.tsx';
 import spritesUrl from '../assets/images/sprites.png';
 import upUrl from '../assets/images/up.png';
 import downUrl from '../assets/images/down.png';
@@ -56,6 +57,7 @@ export function GameScreen() {
       <canvas id="canvas" ref={canvasRef}>
         Sorry, this game needs a browser that supports the &lt;canvas&gt; element
       </canvas>
+      <TouchControls engine={engineRef} />
       <div id="keys">
         {error ? `Could not load the game: ${error}` : <>Use the <b>arrow</b> keys to control Rockford.</>}
       </div>

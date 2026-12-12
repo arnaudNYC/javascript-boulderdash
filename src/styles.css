@@ -23,3 +23,45 @@ body          { font-family: Arial, Helvetica, sans-serif; background-color: #EE
 @media screen and (min-width: 1000px) and (min-height: 602px) { #boulderdash { font-size: 1.25em; width:  960px; } #canvas { width:  960px; height: 552px; } } /* 24px chunks */
 @media screen and (min-width: 1160px) and (min-height: 694px) { #boulderdash { font-size: 1.50em; width: 1120px; } #canvas { width: 1120px; height: 644px; } } /* 28px chunks */
 @media screen and (min-width: 1320px) and (min-height: 786px) { #boulderdash { font-size: 1.75em; width: 1280px; } #canvas { width: 1280px; height: 736px; } } /* 32px chunks */
+
+/* Touch controls: hidden unless the main input is a touch screen. */
+.touch-dpad, .touch-actions { display: none; }
+
+@media (pointer: coarse) {
+  body          { margin: 0; touch-action: manipulation; }
+  #boulderdash  { width: 100%; font-size: 1em; box-sizing: border-box; padding: 0.5em;
+                  display: grid; gap: 0.75em; align-items: center;
+                  grid-template-columns: 1fr 1fr;
+                  grid-template-areas: "header header" "canvas canvas" "dpad actions"; }
+  #header       { grid-area: header; }
+  #canvas       { grid-area: canvas; justify-self: center; box-sizing: border-box; box-shadow: none;
+                  width: min(100%, calc((100dvh - 3em) * 40 / 23)); height: auto; aspect-ratio: 40 / 23;
+                  image-rendering: pixelated; }
+  #keys, #stats { display: none; }
+
+  .touch-dpad, .touch-actions { display: flex; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+
+  .touch-dpad   { grid-area: dpad; justify-self: start; position: relative; width: 9em; height: 9em;
+                  border-radius: 50%; background: #ccc; }
+  .touch-arrow  { position: absolute; width: 0; height: 0; border: 1.4em solid transparent; }
+  .touch-arrow.up    { left: calc(50% - 1.4em); top: 0.4em;    border-bottom: 1.8em solid #555; border-top: 0; }
+  .touch-arrow.down  { left: calc(50% - 1.4em); bottom: 0.4em; border-top: 1.8em solid #555; border-bottom: 0; }
+  .touch-arrow.left  { top: calc(50% - 1.4em); left: 0.4em;    border-right: 1.8em solid #555; border-left: 0; }
+  .touch-arrow.right { top: calc(50% - 1.4em); right: 0.4em;   border-left: 1.8em solid #555; border-right: 0; }
+  .touch-arrow.up[data-active="true"]    { border-bottom-color: #000; }
+  .touch-arrow.down[data-active="true"]  { border-top-color: #000; }
+  .touch-arrow.left[data-active="true"]  { border-right-color: #000; }
+  .touch-arrow.right[data-active="true"] { border-left-color: #000; }
+
+  .touch-actions { grid-area: actions; justify-self: end; flex-direction: column; gap: 0.75em; }
+  .touch-button  { width: 6em; height: 3.5em; border: 2px solid #555; border-radius: 0.75em; background: #ddd;
+                   font: bold 1em Arial, Helvetica, sans-serif; color: #333; }
+  .touch-button[data-active="true"] { background: #999; }
+}
+
+/* Touch screen held sideways: controls either side of the cave. */
+@media (pointer: coarse) and (orientation: landscape) {
+  #boulderdash  { grid-template-columns: auto minmax(0, 1fr) auto;
+                  grid-template-areas: "header header header" "dpad canvas actions"; }
+  .touch-dpad   { width: 8em; height: 8em; }
+}
