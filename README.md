@@ -24,6 +24,12 @@ pnpm check         # lint, type-check and test
 Deployment
 ==========
 
+Every push to `master` deploys the game to GitHub Pages (`.github/workflows/deploy.yml`), at
+`https://<owner>.github.io/<repo>/`. One-time setup: in the repository's Settings > Pages, set
+Source to "GitHub Actions". The workflow can also be run by hand from the Actions tab.
+
+### Hosting elsewhere
+
 The app uses clean URLs (`/help`), so the web server must answer any unknown path with `index.html`
 and let the app route it. `pnpm dev` and `pnpm preview` already do this. On a static host, configure
 a fallback to `index.html` (Netlify `_redirects`, Vercel `rewrites`, nginx `try_files`; on GitHub
