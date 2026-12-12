@@ -78,8 +78,10 @@ export class Renderer {
    * size on the page, and rebuild the pre-scaled sprites when that cell size changes.
    */
   resize(): void {
-    const dx = Math.max(1, Math.floor(this.canvas.clientWidth / VISIBLE.w));
-    const dy = Math.max(1, Math.floor(this.canvas.clientHeight / VISIBLE.h));
+    // square cells, as big as fit both ways
+    const size = Math.max(1, Math.floor(Math.min(this.canvas.clientWidth / VISIBLE.w, this.canvas.clientHeight / VISIBLE.h)));
+    const dx = size;
+    const dy = size;
     if (dx === this.dx && dy === this.dy) return;
     this.dx = dx;
     this.dy = dy;

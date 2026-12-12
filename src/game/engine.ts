@@ -25,6 +25,12 @@ export interface Engine {
   prev(): void;
   next(): void;
   restart(): void;
+  /** Start moving Rockford in a direction, as if its arrow key were pressed. */
+  press(dir: Dir): void;
+  /** Stop moving in a direction, as if its arrow key were released. */
+  release(dir: Dir): void;
+  /** Hold or release grab (dig or collect without moving), as with the space bar. */
+  setGrab(on: boolean): void;
   dispose(): void;
 }
 
@@ -107,6 +113,11 @@ export function createEngine({ canvas, sprites, storage, onLevel, onFps }: Engin
     prev: () => game.prev(),
     next: () => game.next(),
     restart: () => game.reset(game.index),
+    press: (dir) => input.start(dir),
+    release: (dir) => input.stop(dir),
+    setGrab: (on) => {
+      input.grab = on;
+    },
     dispose() {
       cancelAnimationFrame(raf);
       document.removeEventListener('keydown', keydown);
