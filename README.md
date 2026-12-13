@@ -29,6 +29,8 @@ This fork keeps the original game, its 20 caves and its rules, and modernises ev
  * **Touch controls** ([#4](https://github.com/arnaudNYC/javascript-boulderdash/pull/4)): on phones and
    tablets, an on-screen pad plus Grab and Restart buttons, with the layout fitted to the screen in
    portrait and landscape.
+ * **Scrolling camera**: on small screens the view zooms in and follows Rockford instead of shrinking the
+   whole cave to fit; desktop still shows the whole cave.
 
 Development
 ===========
@@ -96,7 +98,8 @@ Controls
  * **Escape** restarts the level
 
 On touch screens (phones and tablets) on-screen controls appear instead: a pad to hold and slide on,
-a **Grab** button, and a **Restart** button.
+a **Grab** button, and a **Restart** button. When the whole cave would be too small to play, as on a
+phone, the view zooms in to about 20 columns and scrolls to follow Rockford, as the original C64 game did.
 
 License
 =======

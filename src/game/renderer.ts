@@ -8,11 +8,16 @@ import {
   isVertical,
   type Sprite,
 } from './constants.ts';
+import { centerOn, chooseViewport, follow, type Viewport } from './camera.ts';
 import type { Cell, Game } from './game.ts';
 import type { Input } from './input.ts';
 
-const VISIBLE = { w: 40, h: 23 }; // 40x22 cave cells + 1 row for the score at the top
 const SPRITE_SIZE = 32;
+
+// Rockford, or his entrance before he is born: what the camera follows.
+const FOCUS = new Set([
+  OBJECT.ROCKFORD, OBJECT.PREROCKFORD1, OBJECT.PREROCKFORD2, OBJECT.PREROCKFORD3, OBJECT.PREROCKFORD4,
+]);
 
 export class Renderer {
   readonly fps = 30;
@@ -26,6 +31,11 @@ export class Renderer {
   private frame = 0;
   private dx = 0;
   private dy = 0;
+  /** The visible part of the cave: all of it on desktop, a window that follows Rockford on small screens. */
+  private view: Viewport = { cell: 0, cols: 40, rows: 22 };
+  private ox = 0; // scroll offset, in cells
+  private oy = 0;
+  private recenter = true; // jump straight to Rockford instead of scrolling (new level, resize)
   private invalid = { score: true, cave: true };
   private readonly unsubscribe: (() => void)[];
   private readonly canvas: HTMLCanvasElement;
@@ -53,6 +63,7 @@ export class Renderer {
         this.scaleSprites();
         this.invalid.cave = true;
         this.invalid.score = true;
+        this.recenter = true;
       }),
       game.subscribe('score', invalidateScore),
       game.subscribe('timer', invalidateScore),
@@ -74,20 +85,21 @@ export class Renderer {
   }
 
   /**
-   * Size the canvas's drawing buffer to a whole number of pixels per cell that fits the canvas's
-   * size on the page, and rebuild the pre-scaled sprites when that cell size changes.
+   * Size the canvas's drawing buffer to a whole number of pixels per cell, showing the whole cave
+   * when it fits at a playable size and a window onto it otherwise, and rebuild the pre-scaled
+   * sprites when the cell size changes.
    */
   resize(): void {
-    // square cells, as big as fit both ways
-    const size = Math.max(1, Math.floor(Math.min(this.canvas.clientWidth / VISIBLE.w, this.canvas.clientHeight / VISIBLE.h)));
-    const dx = size;
-    const dy = size;
-    if (dx === this.dx && dy === this.dy) return;
-    this.dx = dx;
-    this.dy = dy;
-    this.canvas.width = dx * VISIBLE.w;
-    this.canvas.height = dy * VISIBLE.h;
+    const view = chooseViewport(this.canvas.clientWidth, this.canvas.clientHeight);
+    const v = this.view;
+    if (view.cell === v.cell && view.cols === v.cols && view.rows === v.rows) return;
+    this.view = view;
+    this.dx = view.cell;
+    this.dy = view.cell;
+    this.canvas.width = view.cols * view.cell;
+    this.canvas.height = (view.rows + 1) * view.cell;
     this.scaleSprites();
+    this.recenter = true;
     this.invalid.score = true;
     this.invalid.cave = true;
   }
@@ -114,22 +126,64 @@ export class Renderer {
 
   update(): void {
     this.frame++;
+    this.moveCamera();
     this.score();
-    this.game.eachCell((cell) => this.cell(cell));
+    const { cols, rows } = this.view;
+    const { cells, width, height } = this.game;
+    for (let y = this.oy; y < Math.min(height, this.oy + rows); y++)
+      for (let x = this.ox; x < Math.min(width, this.ox + cols); x++)
+        this.cell(cells[x][y]);
     this.invalid.cave = false;
+  }
+
+  /** Keep Rockford in view, redrawing everything when the view scrolls. */
+  private moveCamera(): void {
+    const { cols, rows } = this.view;
+    const { width, height } = this.game;
+    if (cols >= width && rows >= height) {
+      this.ox = this.oy = 0;
+      return;
+    }
+    let focus: Cell | undefined;
+    this.game.eachCell((cell) => {
+      if (!focus && FOCUS.has(cell.object)) focus = cell;
+    });
+    if (!focus) return; // e.g. while he explodes: stay put
+    const { x, y } = focus.p;
+    const ox = this.recenter ? centerOn(x, cols, width) : follow(this.ox, x, cols, width);
+    const oy = this.recenter ? centerOn(y, rows, height) : follow(this.oy, y, rows, height);
+    this.recenter = false;
+    if (ox !== this.ox || oy !== this.oy) {
+      this.ox = ox;
+      this.oy = oy;
+      this.invalid.cave = true;
+    }
   }
 
   private score(): void {
     if (!this.invalid.score) return;
     const { diamonds, timer, score } = this.game;
+    const value = diamonds.collected >= diamonds.needed ? diamonds.extra : diamonds.value;
     this.ctx.fillStyle = 'black';
     this.ctx.fillRect(0, 0, this.canvas.width, this.dy);
-    this.number(3, diamonds.needed, 2, true);
-    this.letter(5, '$');
-    this.number(6, diamonds.collected >= diamonds.needed ? diamonds.extra : diamonds.value, 2);
-    this.number(12, diamonds.collected, 2, true);
-    this.number(25, timer, 3);
-    this.number(31, score, 6);
+    const cols = this.view.cols;
+    if (cols >= 40) {
+      // the original layout
+      this.number(3, diamonds.needed, 2, true);
+      this.letter(5, '$');
+      this.number(6, value, 2);
+      this.number(12, diamonds.collected, 2, true);
+      this.number(25, timer, 3);
+      this.number(31, score, 6);
+    } else {
+      // packed into a narrower view: needed$value collected  time ... score
+      this.number(0, diamonds.needed, 2, true);
+      this.letter(2, '$');
+      this.number(3, value, 2);
+      this.number(6, diamonds.collected, 2, true);
+      this.number(9, timer, 3);
+      this.number(Math.max(13, cols - 6), score, 6);
+    }
     this.invalid.score = false;
   }
 
@@ -167,7 +221,7 @@ export class Renderer {
     this.ctx.drawImage(
       this.scaledCtx.canvas,
       (sprite.x + f) * this.dx, sprite.y * this.dy, this.dx, this.dy,
-      cell.p.x * this.dx, (1 + cell.p.y) * this.dy, this.dx, this.dy,
+      (cell.p.x - this.ox) * this.dx, (1 + cell.p.y - this.oy) * this.dy, this.dx, this.dy,
     );
   }
 
