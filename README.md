@@ -21,7 +21,8 @@ This fork keeps the original game, its 20 caves and its rules, and modernises ev
  * **React Router with clean URLs** ([#2](https://github.com/arnaudNYC/javascript-boulderdash/pull/2)): the
    instructions live at `/help`; old `#/help` links still work.
  * **Automatic deployment** ([#3](https://github.com/arnaudNYC/javascript-boulderdash/pull/3)): every push
-   to `master` is tested, built and published to GitHub Pages.
+   to `master` is tested, built and published to GitHub Pages, and every pull request gets its own preview
+   address.
  * **Faster drawing** ([#4](https://github.com/arnaudNYC/javascript-boulderdash/pull/4)): sprites are
    scaled once per level and screen size instead of on every draw (a TODO from the original), making
    full-cave redraws about a third faster in testing.
@@ -49,8 +50,25 @@ Deployment
 ==========
 
 Every push to `master` deploys the game to GitHub Pages (`.github/workflows/deploy.yml`), at
-https://arnaudnyc.github.io/javascript-boulderdash/ (in general `https://<owner>.github.io/<repo>/`). One-time setup: in the repository's Settings > Pages, set
-Source to "GitHub Actions". The workflow can also be run by hand from the Actions tab.
+https://arnaudnyc.github.io/javascript-boulderdash/ (in general `https://<owner>.github.io/<repo>/`).
+The workflow can also be run by hand from the Actions tab.
+
+Both workflows publish to the `gh-pages` branch: the live site at its root, PR previews under `pr-preview/`.
+One-time setup: in the repository's Settings > Pages, set Source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+
+### Pull request previews
+
+Every pull request is built and published to its own address, such as
+`https://arnaudnyc.github.io/javascript-boulderdash/pr-preview/pr-6/` (`.github/workflows/preview.yml`).
+A comment on the PR links to it, it updates on every push, and it is deleted when the PR is closed or merged.
+
+Limitations:
+
+ * Refreshing a page other than the start page inside a preview (e.g. `.../pr-6/help`) lands on the live
+   site's start page, because GitHub Pages has a single "page not found" fallback. Navigating there from the
+   game works.
+ * Previews need write access to the repository, so they only run for PRs from branches of this repository,
+   not from forks.
 
 ### Hosting elsewhere
 

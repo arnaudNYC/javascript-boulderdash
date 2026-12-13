@@ -1,22 +1,22 @@
 name: Deploy to GitHub Pages
 
+# Publishes master to the root of the gh-pages branch, which GitHub Pages serves.
+# PR previews live beside it in gh-pages/pr-preview/ (see preview.yml) and are left untouched.
+
 on:
   push:
     branches: [master]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write # push to the gh-pages branch
 
-# One deployment at a time; a newer push replaces a queued one, but never cancels one in progress.
 concurrency:
-  group: pages
+  group: deploy-master
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -25,26 +25,16 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - id: pages
-        uses: actions/configure-pages@v6
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      # base_path is "/<repo>" on a project site, or "" with a custom domain
       - run: pnpm build
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          BASE_PATH: /${{ github.event.repository.name }}/
       # GitHub Pages serves 404.html for unknown paths: let the app route clean URLs like /help
-      - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v5
+      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+          branch: gh-pages
+          folder: dist
+          clean-exclude: pr-preview/
+          force: false # rebase instead of overwriting, in case a PR preview was pushed meanwhile
